@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { openingHoursHint } from "@/lib/openingHours";
 import { toISODateLocal } from "@/lib/time";
+import { PHONE_ALLOWED } from "@/lib/validation";
 
 type BookingPayload = {
   name: string;
@@ -26,6 +27,10 @@ function buildTimeSlots(stepMinutes = 30) {
 function isWithinOpeningHours(timeHHMM: string) {
   // Opening hours: 12:00–03:00 (cross-midnight)
   return timeHHMM >= "12:00" || timeHHMM <= "03:00";
+}
+
+function sanitizePhone(value: string) {
+  return value.replaceAll(/[^0-9+()\-.\s#xX]/g, "");
 }
 
 function TimeDropdown(props: {
@@ -190,17 +195,15 @@ export default function BookingPage() {
                 value={payload.phone}
                 disabled={disabled}
                 inputMode="tel"
-                pattern="^[0-9+()\\-\\.\\s]+$"
                 onPaste={(e) => {
                   const text = e.clipboardData.getData("text");
-                  const cleaned = text.replaceAll(/[^0-9+()\-.\s]+/g, "");
+                  const cleaned = sanitizePhone(text);
                   if (cleaned !== text) {
                     e.preventDefault();
                     setPayload((p) => ({ ...p, phone: cleaned }));
                   }
                 }}
                 onKeyDown={(e) => {
-                  // allow editing/navigation keys
                   if (
                     e.key === "Backspace" ||
                     e.key === "Delete" ||
@@ -213,18 +216,15 @@ export default function BookingPage() {
                   ) {
                     return;
                   }
-
-                  // allow Ctrl/Cmd combos (copy/paste/select all)
                   if (e.ctrlKey || e.metaKey) return;
-
-                  if (!/^[0-9+()\-.\s]$/.test(e.key)) {
+                  if (e.key.length === 1 && !PHONE_ALLOWED.test(e.key)) {
                     e.preventDefault();
                   }
                 }}
                 onChange={(e) =>
                   setPayload((p) => ({
                     ...p,
-                    phone: e.target.value.replaceAll(/[^0-9+()\-.\s]+/g, "")
+                    phone: sanitizePhone(e.target.value)
                   }))
                 }
                 placeholder="+84 ..."
@@ -242,7 +242,7 @@ export default function BookingPage() {
               </div>
               <input
                 type="date"
-                className="input"
+                className="input inputDate"
                 value={payload.date}
                 disabled={disabled}
                 onChange={(e) =>

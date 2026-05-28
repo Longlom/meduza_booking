@@ -1,16 +1,16 @@
 import { z } from "zod";
 
+/** Digits and common phone symbols; no length limit. */
+export const PHONE_ALLOWED = /^[0-9+()\-.\s#xX]*$/;
+
 export const BookingSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name."),
   phone: z
     .string()
     .trim()
-    .max(32, "Phone number is too long.")
-    .regex(/^[0-9+()\-.\s]+$/, "Phone contains invalid characters.")
-    .refine(
-      (v) => v.replaceAll(/\D+/g, "").length >= 8,
-      "Phone number must contain at least 8 digits."
-    ),
+    .min(1, "Please enter a phone number.")
+    .regex(PHONE_ALLOWED, "Phone contains invalid characters.")
+    .refine((v) => /\d/.test(v), "Phone must contain at least one digit."),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)."),

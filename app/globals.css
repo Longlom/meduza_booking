@@ -10,6 +10,7 @@ html,
 body {
   padding: 0;
   margin: 0;
+  overflow-x: hidden;
 }
 
 body {
@@ -46,6 +47,7 @@ select {
   border-radius: 16px;
   padding: 24px;
   backdrop-filter: blur(10px);
+  overflow-x: clip;
 }
 
 .header {
@@ -69,19 +71,22 @@ select {
 
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  width: 100%;
 }
 
 @media (min-width: 720px) {
   .grid.two {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
 .field {
   display: grid;
   gap: 8px;
+  min-width: 0;
+  width: 100%;
 }
 
 .labelRow {
@@ -105,12 +110,40 @@ select {
 .textarea,
 .select {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(0, 0, 0, 0.25);
   color: #e8edf7;
   padding: 10px 12px;
   outline: none;
+}
+
+/* iOS Safari: native date input can overflow its container */
+.inputDate {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 16px;
+}
+
+.inputDate::-webkit-date-and-time-value {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+@media (max-width: 719px) {
+  .inputDate {
+    font-size: 15px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }
 
 .select {

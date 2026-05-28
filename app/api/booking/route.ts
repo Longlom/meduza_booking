@@ -38,8 +38,6 @@ export async function POST(req: Request) {
     );
   }
 
-  console.log(json);
-
   if (typeof json !== "object" || json === null) {
     return Response.json(
       { error: "Invalid request body.", openingHours: opening } satisfies ErrorBody,
@@ -89,11 +87,9 @@ export async function POST(req: Request) {
       ? `<b>Notes:</b> ${escapeHtml(booking.notes.trim())}`
       : "<b>Notes:</b> —"
   ].join("\n");
-console.log(text);
   try {
     await sendTelegramMessage({ botToken, chatId, text });
   } catch (e: any) {
-    console.log(e);
     return Response.json(
       {
         error: e?.message || "Failed to send Telegram message.",
